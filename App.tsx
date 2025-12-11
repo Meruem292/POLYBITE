@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { RecyclingStats } from './types';
-import { fetchSystemState, dumpBin } from './services/firebaseService';
+import { fetchSystemState, dumpBin, setTrashFullStatus } from './services/firebaseService';
 
 const App: React.FC = () => {
   const [stats, setStats] = useState<RecyclingStats>({
@@ -35,6 +35,10 @@ const App: React.FC = () => {
     await dumpBin(stats.session);
   };
 
+  const handleDumpComplete = async () => {
+    await setTrashFullStatus(false);
+  };
+
   const handleReset = () => {
     alert("Reset is now managed via the database.");
   };
@@ -65,7 +69,12 @@ const App: React.FC = () => {
 
         {/* Content Area */}
         <main className="flex-1 overflow-y-auto">
-          <Dashboard stats={stats} onDump={handleDump} onReset={handleReset} />
+          <Dashboard 
+            stats={stats} 
+            onDump={handleDump} 
+            onDumpComplete={handleDumpComplete}
+            onReset={handleReset} 
+          />
         </main>
       </div>
     </div>

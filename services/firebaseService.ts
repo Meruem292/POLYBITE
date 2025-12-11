@@ -24,7 +24,22 @@ export const fetchSystemState = async (): Promise<SystemState> => {
   }
 };
 
+export const setTrashFullStatus = async (status: boolean): Promise<void> => {
+    try {
+        await fetch(`${DB_URL}/trashIsFull.json`, {
+            method: 'PUT',
+            body: JSON.stringify(status),
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch (e) {
+        console.error("Error setting trash status", e);
+    }
+}
+
 export const dumpBin = async (currentCount: number): Promise<void> => {
+  // Always trigger robot
+  await setTrashFullStatus(true);
+
   if (currentCount <= 0) return;
 
   const now = new Date();

@@ -5,6 +5,7 @@ import { ActivityChart } from './ActivityChart';
 interface DashboardProps {
   stats: RecyclingStats;
   onDump: () => Promise<void>;
+  onDumpComplete: () => Promise<void>;
   onReset: () => void;
 }
 
@@ -43,7 +44,7 @@ const CountUp: React.FC<{ value: number, className?: string }> = ({ value, class
   return <span className={`${className} ${bump ? 'scale-110 text-white' : ''} transition-all duration-200 inline-block origin-center`}>{displayValue.toLocaleString()}</span>;
 };
 
-export const Dashboard: React.FC<DashboardProps> = ({ stats, onDump, onReset }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ stats, onDump, onDumpComplete, onReset }) => {
   const [isPressing, setIsPressing] = useState(false);
   const [isDumping, setIsDumping] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -120,7 +121,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ stats, onDump, onReset }) 
   };
 
   const handlePress = () => {
-    if (stats.session === 0 || isDumping || cooldown > 0) return;
+    if (isDumping || cooldown > 0) return;
     setShowConfirm(true);
   };
 
@@ -137,6 +138,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ stats, onDump, onReset }) 
 
     try {
       await onDump();
+      
+      // Reset trash status after 60s cooldown
+      setTimeout(async () => {
+        await onDumpComplete();
+      }, 60000);
+      
     } catch (e) {
       console.error("Dump failed:", e);
     } finally {
@@ -282,13 +289,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ stats, onDump, onReset }) 
           {/* Main Button */}
           <button
             onClick={handlePress}
-            disabled={stats.session === 0 || isDumping || cooldown > 0}
+            disabled={isDumping || cooldown > 0}
             className={`
               relative w-40 h-40 rounded-full 
               flex flex-col items-center justify-center
               transition-all duration-100 ease-out
               group z-20
-              ${stats.session === 0 || cooldown > 0
+              ${cooldown > 0
                 ? 'bg-slate-800 border-4 border-slate-700 opacity-70 cursor-not-allowed grayscale' 
                 : `bg-gradient-to-br from-teal-500 via-teal-600 to-teal-800 shadow-[0_0_50px_rgba(20,184,166,0.3)] border-[6px] border-slate-900/50 hover:scale-105 hover:shadow-[0_0_80px_rgba(20,184,166,0.5)]`
               }
@@ -315,7 +322,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ stats, onDump, onReset }) 
             ) : (
               <>
                 <span className="text-2xl font-black text-white uppercase tracking-tighter leading-none drop-shadow-lg pointer-events-none select-none relative z-10">
-                  {stats.session === 0 ? 'Empty' : 'Dump\nNow'}
+                  Dump<br/>Now
                 </span>
                 {stats.session > 0 && (
                   <p className="text-[9px] text-teal-200 mt-1 font-bold tracking-widest opacity-60 group-hover:opacity-100 transition-opacity uppercase relative z-10">
