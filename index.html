@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PolyBite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+       /* Custom animations */
+       @keyframes ripple {
+        0% { transform: translate(-50%, -50%) scale(0); opacity: 0.5; }
+        100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+       }
+       .animate-ripple {
+         animation: ripple 0.6s linear;
+       }
+       .animate-fade-in-down {
+         animation: fadeInDown 0.5s ease-out;
+       }
+       @keyframes fadeInDown {
+         from { opacity: 0; transform: translateY(-20px); }
+         to { opacity: 1; transform: translateY(0); }
+       }
+       @keyframes float {
+         0%, 100% { transform: translate(0, 0) scale(1); }
+         33% { transform: translate(30px, -50px) scale(1.1); }
+         66% { transform: translate(-20px, 20px) scale(0.9); }
+       }
+       .animate-float-slow {
+         animation: float 15s ease-in-out infinite;
+       }
+       .animate-float-delayed {
+         animation: float 18s ease-in-out infinite reverse;
+       }
+       @keyframes bump {
+         0% { transform: scale(1); }
+         50% { transform: scale(1.2); }
+         100% { transform: scale(1); }
+       }
+       .animate-bump {
+         animation: bump 0.2s ease-out;
+       }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.1/",
+    "react": "https://esm.sh/react@^19.2.1",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.1/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.33.0"
+  }
+}
+</script>
+</head>
+  <body class="bg-slate-950 text-white antialiased">
+    <div id="root"></div>
+  </body>
+</html>

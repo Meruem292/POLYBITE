@@ -1,0 +1,5 @@
+{
+  "name": "PolyBite",
+  "description": "A smart recycling tracker that allows you to log plastic bottle deposits and visualize them using AI video generation.",
+  "requestFramePermissions": []
+}
