@@ -16,6 +16,8 @@ export interface RecyclingStats {
   total: number;
   session: number;
   history: Record<string, HistoryEntry>;
+  trashIsFull: boolean;
+  docking: boolean;
 }
 
 export interface VideoGenerationState {

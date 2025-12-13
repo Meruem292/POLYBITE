@@ -53,7 +53,7 @@ export const generateVeoVideo = async (
     }
 
     if (operation.error) {
-      throw new Error(operation.error.message || "Video generation failed");
+      throw new Error(`${operation.error.message || "Video generation failed"}`);
     }
 
     const videoUri = operation.response?.generatedVideos?.[0]?.video?.uri;

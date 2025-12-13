@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { RecyclingStats } from './types';
-import { fetchSystemState, dumpBin, setTrashFullStatus } from './services/firebaseService';
+import { fetchSystemState, dumpBin, setTrashFullStatus, setDockingStatus, setDumpNowStatus } from './services/firebaseService';
 
 const App: React.FC = () => {
   const [stats, setStats] = useState<RecyclingStats>({
     total: 0,
     session: 0,
-    history: {}
+    history: {},
+    trashIsFull: false,
+    docking: false
   });
 
   // Poll database for real-time updates
@@ -21,7 +23,9 @@ const App: React.FC = () => {
       setStats({
         total: totalRecycled,
         session: data.plasticBottleCount,
-        history: data.history
+        history: data.history,
+        trashIsFull: data.trashIsFull,
+        docking: data.docking
       });
     };
 
@@ -36,7 +40,14 @@ const App: React.FC = () => {
   };
 
   const handleDumpComplete = async () => {
+    // Reset dump command and trash status
+    await setDumpNowStatus(false);
     await setTrashFullStatus(false);
+  };
+
+  const handleDockingChange = async (newStatus: boolean) => {
+    // Optimistic update locally could be added here, but relying on polling for now is safer
+    await setDockingStatus(newStatus);
   };
 
   const handleReset = () => {
@@ -75,6 +86,7 @@ const App: React.FC = () => {
             stats={stats} 
             onDump={handleDump} 
             onDumpComplete={handleDumpComplete}
+            onDockingChange={handleDockingChange}
             onReset={handleReset} 
           />
         </main>

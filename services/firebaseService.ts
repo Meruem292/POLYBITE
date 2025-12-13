@@ -6,6 +6,8 @@ export interface SystemState {
   history: Record<string, HistoryEntry>;
   plasticBottleCount: number;
   trashIsFull: boolean;
+  docking: boolean;
+  dumpNow: boolean;
 }
 
 export const fetchSystemState = async (): Promise<SystemState> => {
@@ -16,11 +18,13 @@ export const fetchSystemState = async (): Promise<SystemState> => {
     return {
       history: data.history || {},
       plasticBottleCount: data.plasticBottleCount || 0,
-      trashIsFull: data.trashIsFull || false
+      trashIsFull: data.trashIsFull || false,
+      docking: data.docking || false,
+      dumpNow: data.dumpNow || false
     };
   } catch (error) {
     console.error("Database fetch error:", error);
-    return { history: {}, plasticBottleCount: 0, trashIsFull: false };
+    return { history: {}, plasticBottleCount: 0, trashIsFull: false, docking: false, dumpNow: false };
   }
 };
 
@@ -36,9 +40,33 @@ export const setTrashFullStatus = async (status: boolean): Promise<void> => {
     }
 }
 
+export const setDockingStatus = async (status: boolean): Promise<void> => {
+    try {
+        await fetch(`${DB_URL}/docking.json`, {
+            method: 'PUT',
+            body: JSON.stringify(status),
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch (e) {
+        console.error("Error setting docking status", e);
+    }
+}
+
+export const setDumpNowStatus = async (status: boolean): Promise<void> => {
+    try {
+        await fetch(`${DB_URL}/dumpNow.json`, {
+            method: 'PUT',
+            body: JSON.stringify(status),
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch (e) {
+        console.error("Error setting dumpNow status", e);
+    }
+}
+
 export const dumpBin = async (currentCount: number): Promise<void> => {
-  // Always trigger robot
-  await setTrashFullStatus(true);
+  // Trigger the dumpNow flag instead of trashIsFull
+  await setDumpNowStatus(true);
 
   if (currentCount <= 0) return;
 

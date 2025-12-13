@@ -12,6 +12,9 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({ history, onDayClic
     const today = new Date();
     const data = [];
     let maxVal = 0;
+    
+    // Convert history to array once
+    const historyValues = Object.values(history || {}) as HistoryEntry[];
   
     // Generate last 7 days
     for(let i=6; i>=0; i--) {
@@ -22,7 +25,7 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({ history, onDayClic
        const monthNum = d.getMonth() + 1;
        const yearNum = d.getFullYear();
 
-       const total = Object.values(history || {}).reduce((acc, curr) => {
+       const total = historyValues.reduce((acc, curr) => {
           if (curr.dateMeta && 
               curr.dateMeta.day === dayNum && 
               curr.dateMeta.month === monthNum && 
